@@ -35,7 +35,7 @@ const toast = document.querySelector('#toast');
 const price = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(cents / 100);
 const dateLabel = input => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(input));
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
-const names = { home: 'Home', community: 'Commons', photos: 'Stillroom', music: 'Lowline', account: 'Settings', billing: 'Membership', member: 'Profile', search: 'Search' };
+const names = { home: 'Home', community: 'Stream', photos: 'Collections', music: 'Music', account: 'Settings', billing: 'Membership', member: 'Profile', search: 'Search' };
 const userRoute = username => 'member/' + esc(username);
 
 const state = { account: null, payments: false, connecting: true, failure: '', data: null, error: '', current: null, search: '', photoMode: 'all' };
@@ -93,40 +93,24 @@ function render() {
   const focusedAction = layout.contains(document.activeElement) && document.activeElement.dataset.action;
   const route = page();
   const pages = { home, community, photos, music, billing, account, member, search };
-  const body = state.connecting ? '<section class="panel"><p role="status">Connecting to Sidewave…</p></section>'
+  const body = state.connecting ? '<section class="panel"><p role="status">Connecting to Tunecloud…</p></section>'
     : state.failure ? '<section class="panel"><h1>Connection unavailable</h1><p>' + esc(state.failure) + '</p>' + button('Retry', 'retry', 'primary') + '</section>'
-    : state.error ? '<section class="panel"><h1>' + (names[route] || 'Sidewave') + '</h1><p>' + esc(state.error) + '</p>' + button('Retry', 'refresh') + '</section>'
+    : state.error ? '<section class="panel"><h1>' + (names[route] || 'Tunecloud') + '</h1><p>' + esc(state.error) + '</p>' + button('Retry', 'refresh') + '</section>'
     : Object.hasOwn(pages, route) ? pages[route]() : home();
-  layout.innerHTML = `<div class="shell">
-    <aside class="sidebar">
-      <a class="logo" href="#home"><span>${icon('logo')}</span>Sidewave</a>
-      <nav aria-label="Main navigation">
-        ${nav('Home', 'home', 'home')}
-        <div class="nav-label">Discover</div>
-        ${nav('Commons', 'community', 'people')}${nav('Stillroom', 'photos', 'photo')}${nav('Lowline', 'music', 'music')}
-        <div class="nav-label">Account</div>
-        ${nav('Membership', 'billing', 'credit')}${nav('Settings', 'account', 'settings')}
-      </nav>
-      <div class="sidebar-bottom">${state.account
-        ? '<a href="#' + userRoute(state.account.username) + '" class="profile-link">' + avatar(state.account.name) + '<span><strong>' + esc(state.account.name) + '</strong><small>@' + esc(state.account.username) + '</small></span></a>'
-        : '<p>Join Sidewave to start posting, saving photos, and connecting with members.</p>' + button('Create account', 'signup', 'primary wide')}</div>
-    </aside>
-    <div class="main-shell">
-      <header class="topbar">
-        <span class="breadcrumb">${names[route] || 'Home'}</span>
-        <form class="search-form" data-form="search">${icon('search')}<input type="search" name="query" aria-label="Search members by username" placeholder="Search members" value="${esc(state.search)}" required></form>
-        <div class="top-actions">${state.account
-          ? '<a class="profile-mini" href="#' + userRoute(state.account.username) + '" aria-label="My profile">' + avatar(state.account.name) + '</a>'
-          : button('Sign in', 'login', 'plain') + button('Join Sidewave', 'signup', 'primary compact')}</div>
-      </header>
-      <main id="content" tabindex="-1">${body}</main>
-    </div></div>`;
+  layout.innerHTML = `<nav class="top-nav">
+    <a class="logo" href="#home">${icon('logo')}Tunecloud</a>
+    <form class="search-form" data-form="search">${icon('search')}<input type="search" name="query" aria-label="Search members" placeholder="Search members" value="${esc(state.search)}" required></form>
+    <div class="nav-actions">${state.account
+      ? '<a class="profile-mini" href="#' + userRoute(state.account.username) + '" aria-label="My profile">' + avatar(state.account.name) + '<span>' + esc(state.account.name) + '</span></a>'
+      : button('Sign in', 'login', 'plain') + button('Join Tunecloud', 'signup', 'primary')}</div>
+  </nav>
+  <main id="content" tabindex="-1">${body}</main>`;
   if (focusedAction) [...layout.querySelectorAll('[data-action]')].find(element => element.dataset.action === focusedAction)?.focus({ preventScroll: true });
 }
 
 function featured() {
   return `<section class="hero">
-    <div class="hero-copy"><span class="hero-label">${icon('wave')} Featured on Lowline</span>
+    <div class="hero-copy"><span class="hero-label">${icon('wave')} Featured on Music</span>
       <h1>Afterglow</h1>
       <p>Warm synths and a slow pulse from Circuit Atlas.</p>
       <div class="actions">${button('Play track', 'play/afterglow', 'lime', 'play')}${link('Browse music', 'music', 'hero-link')}</div>
@@ -139,27 +123,28 @@ function titleRow(title, action = '') {
 }
 
 function home() {
-  return `<div class="dashboard">
-    <div class="stack gap">
+  return `<div class="stream">
+    <div class="stream-column">
       ${featured()}
-      <section>${titleRow('From the community', link('Open Commons', 'community', 'text'))}
+      <section>${titleRow('From the Stream', link('Open Stream', 'community', 'text'))}
         ${state.data?.feed?.items.length ? state.data.feed.items.slice(0, 2).map(post).join('') :
-          `<article class="panel empty"><div class="feature-icon lilac">${icon('people')}</div><div><h3>Start a conversation</h3><p>Share something with the Sidewave community.</p></div>${link('Open feed', 'community', 'secondary')}</article>`}
+          `<article class="panel empty"><div class="feature-icon lilac">${icon('people')}</div><div><h3>Start a conversation</h3><p>Share something with the Tunecloud community.</p></div>${link('Open Stream', 'community', 'secondary')}</article>`}
       </section>
-      <section>${titleRow('Field Notes', link('Open Stillroom', 'photos', 'text'))}<div class="photo-grid small-grid">${collection.map(photo => photoCard(photo, true)).join('')}</div></section>
+      <section>${titleRow('Collections', link('Open Collections', 'photos', 'text'))}<div class="photo-grid small-grid">${collection.map(photo => photoCard(photo, true)).join('')}</div></section>
     </div>
-    <aside class="stack gap right-rail">
+    <aside class="stream-sidebar">
       <section class="panel tight">
         ${titleRow('In rotation', link('All tracks', 'music', 'text'))}
         ${tracks.map(track => trackRow(track, true)).join('')}
       </section>
       <section class="panel explorer">
-        <h2>Explore Sidewave</h2>
-        <a href="#community"><span class="feature-icon lilac">${icon('people')}</span><span><strong>Commons</strong><small>Posts and member profiles</small></span></a>
-        <a href="#photos"><span class="feature-icon sage">${icon('photo')}</span><span><strong>Stillroom</strong><small>Photos and collections</small></span></a>
-        <a href="#music"><span class="feature-icon peach">${icon('music')}</span><span><strong>Lowline</strong><small>Original tracks and previews</small></span></a>
+        <h2>Explore Tunecloud</h2>
+        <a href="#community"><span class="feature-icon lilac">${icon('people')}</span><span><strong>Stream</strong><small>Posts and member profiles</small></span></a>
+        <a href="#photos"><span class="feature-icon sage">${icon('photo')}</span><span><strong>Collections</strong><small>Photos and collections</small></span></a>
+        <a href="#music"><span class="feature-icon peach">${icon('music')}</span><span><strong>Music</strong><small>Original tracks and previews</small></span></a>
       </section>
-    </aside></div>`;
+    </aside>
+  </div>`;
 }
 
 function post(item) {
@@ -178,7 +163,7 @@ function composer() {
 
 function community() {
   const items = state.data?.feed?.items ?? [];
-  return heading('Commons', 'Updates from across the community.')
+  return heading('Stream', 'Updates from across the community.')
     + '<div class="feed-column stack">' + composer() + (items.length ? items.map(post).join('') : '<p class="empty-note">No posts yet. New public updates will appear here.</p>')
     + (state.data?.feed?.next ? button('Load more posts', 'more', 'secondary') : '') + '</div>';
 }
@@ -190,7 +175,7 @@ function photoCard(item, editorial = false) {
   const caption = editorial ? item.title : item.text;
   return `<article class="photo-card">
     <button type="button" class="photo-open" data-action="photo/${id}" aria-label="Open ${esc(caption || 'photo')}"><img src="${src}" loading="lazy" alt="${esc(editorial ? item.alt : caption || 'Member photo')}"></button>
-    <div class="photo-meta"><div><strong>${esc(caption || 'Untitled')}</strong><small>${editorial ? 'Field Notes' : '<a href="#' + userRoute(item.author.username) + '">@' + esc(item.author.username) + '</a>'}</small></div>
+    <div class="photo-meta"><div><strong>${esc(caption || 'Untitled')}</strong><small>${editorial ? 'Collections' : '<a href="#' + userRoute(item.author.username) + '">@' + esc(item.author.username) + '</a>'}</small></div>
     <div class="photo-actions">${button(icon('heart'), 'favorite/' + id, 'icon quiet' + (saved ? ' saved' : ''), '', 'aria-label="' + (saved ? 'Remove favorite' : 'Save photo') + '" aria-pressed="' + Boolean(saved) + '"')}${item.own ? button(icon('more'), 'remove/' + id, 'icon quiet', '', 'aria-label="Manage photo"') : ''}</div></div></article>`;
 }
 
@@ -198,9 +183,9 @@ function photos() {
   const saved = state.photoMode === 'saved';
   const items = state.data?.feed?.items ?? [];
   const field = saved ? collection.filter(photo => state.account?.favorites.includes('field-' + photo.id)) : collection;
-  return heading('Stillroom', 'Photo collections and moments from the community.', button('Share a photo', 'upload', 'primary', 'plus'))
+  return heading('Collections', 'Photo collections and moments from the community.', button('Share a photo', 'upload', 'primary', 'plus'))
     + `<div class="tabs">${button('Discover', 'photos/all', saved ? 'plain' : 'selected')}${button('Saved photos', 'photos/saved', saved ? 'selected' : 'plain')}</div>
-    ${field.length ? '<section class="stack"><h2>' + (saved ? 'Saved from Field Notes' : 'Field Notes') + '</h2><div class="photo-grid">' + field.map(photo => photoCard(photo, true)).join('') + '</div></section>' : ''}
+    ${field.length ? '<section class="stack"><h2>' + (saved ? 'Saved from Collections' : 'Curated') + '</h2><div class="photo-grid">' + field.map(photo => photoCard(photo, true)).join('') + '</div></section>' : ''}
     <section class="section stack"><h2>${saved ? 'Saved from the community' : 'Community photos'}</h2>
     ${items.length ? '<div class="photo-grid">' + items.map(item => photoCard(item)).join('') + '</div>' : '<p class="empty-note">' + (saved ? 'Save a photo to find it here.' : 'Be the first to share a photo.') + '</p>'}
     ${state.data?.feed?.next ? button('Load more photos', 'more', 'secondary') : ''}</section>`;
@@ -218,7 +203,7 @@ function trackRow(track, compact = false) {
 }
 
 function music() {
-  return heading('Lowline', 'Original recordings from the Sidewave catalog.')
+  return heading('Music', 'Original recordings from the Tunecloud catalog.')
     + featured() + '<section class="panel section"><h2>All tracks</h2>' + tracks.map(track => trackRow(track)).join('') + '</section>'
     + (state.account && eligible(state.account.plan, 'plus') && state.account.flags.listeningHistory ? '<section class="section panel"><h2>Listening history</h2>' +
       (state.account.history.length ? state.account.history.map(entry => {
@@ -336,7 +321,7 @@ function auth(mode = 'login') {
     <label class="field">Username<input name="username" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9][a-zA-Z0-9_\\-]{2,23}" autocomplete="username" autocapitalize="off"></label>
     <label class="field">Password<input name="password" type="password" maxlength="128" ${create ? 'minlength="12" autocomplete="new-password" placeholder="At least 12 characters"' : 'autocomplete="current-password"'} required></label>
     <p class="error" data-error role="alert" hidden></p><button class="button primary wide">${create ? 'Create account' : 'Sign in'}</button>
-    </form><div class="form-end">${create ? button('Already a member? Sign in', 'login', 'text') : button('New to Sidewave? Create an account', 'signup', 'text')}</div>`);
+    </form><div class="form-end">${create ? button('Already a member? Sign in', 'login', 'text') : button('New to Tunecloud? Create an account', 'signup', 'text')}</div>`);
 }
 
 function openPhoto(id) {
@@ -491,7 +476,7 @@ async function submit(form) {
   if (kind === 'login' || kind === 'signup') {
     ({ account: state.account } = await api(kind, Object.fromEntries(data)));
     dialog.close();
-    flash(kind === 'signup' ? 'Welcome to Sidewave.' : 'Signed in.');
+    flash(kind === 'signup' ? 'Welcome to Tunecloud.' : 'Signed in.');
   }
   if (kind === 'post') { await api('posts', Object.fromEntries(data)); flash('Post published.'); }
   if (kind === 'settings') { ({ account: state.account } = await api('settings', Object.fromEntries(data))); flash('Profile saved.'); }
@@ -569,7 +554,7 @@ async function init() {
       history.replaceState(null, '', '/#billing');
       flash('Welcome back. Your purchase will appear after payment confirmation.');
     }
-  } catch { state.failure = 'Sidewave could not connect to its server.'; }
+  } catch { state.failure = 'Tunecloud could not connect to its server.'; }
   state.connecting = false;
   if (state.failure) render();
   else await refresh();
